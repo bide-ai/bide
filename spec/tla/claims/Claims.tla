@@ -2422,7 +2422,7 @@ LateApply ==
        /\ result' = IF result[w[1]] = None THEN [result EXCEPT ![w[1]] = w[2]] ELSE result
        /\ UNCHANGED <<marker, lateMarker, nsSet, lateNS>>
 
-LateVars == <<ApVars, snapOne, snapTally, gp, qt, loadDenied, exr, heldSet, toolFail, pending, fl, waiters, jres, cid, oldId, lease, rids, rcid, toRetry,
+LateVars == <<ApVars, snapOne, snapTally, gp, qt, loadDenied, exr, checked, heldSet, toolFail, pending, fl, waiters, jres, cid, oldId, lease, rids, rcid, toRetry,
               ambig, crashes, cancels, evictions, fired, firedAt, lost, evicted, pc, g, gg, reply,
               outcome, won, reused, rc, rg, rreply, rclaimed>>
 

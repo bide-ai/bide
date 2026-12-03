@@ -158,8 +158,10 @@ directory is run by TLC on the module its `SPEC` line names, and must find no er
 
 **In CI.** The **Apalache (nightly)** jobs of `models.yml` run `check.sh apalache <file.cfg>`, one
 job per configuration in parallel (the largest check takes hours, and a GitHub job at most 6), on
-the nightly schedule and on demand, beside the TLC nightly job; no pull request runs them, so the required
-**Models** job is unchanged. Results for model 1 are in [Apalache results](#apalache-results).
+the nightly schedule and on demand, beside the TLC nightly job; no pull request runs them, except the cheap guards: the
+**Models (Apalache typecheck)** job of every pull request that changes a model (a dependency of the required **Models** check) runs each model's
+`apalache/typecheck.cfg` and `claims/apalache/smoke.cfg` (the inductive scope's two length-0 checks), so a constant or variable
+added to a spec without its substitution, type, assignment or place in `IndInv` fails the pull request, not a nightly. Results for model 1 are in [Apalache results](#apalache-results).
 
 ## Keeping the code and the models in step
 

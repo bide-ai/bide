@@ -96,6 +96,12 @@ CONSTANTS
   DecTimes,
   \* @type: Set(Str);
   Chains,
+  \* @type: Set(Str);
+  Tainted,
+  \* @type: Bool;
+  TaintRefuse,
+  \* @type: Int;
+  MaxApproveEsc,
   \* @type: Str;
   Bug
 
@@ -164,6 +170,12 @@ VARIABLES
   rt,
   \* @type: Str -> (Str -> Str);
   policy,
+  \* @type: Str -> Str;
+  esc,
+  \* @type: Int;
+  escApproves,
+  \* @type: Bool;
+  badEsc,
   \* @type: Int;
   approves1,
   \* @type: Int;

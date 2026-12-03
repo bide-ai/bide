@@ -38,6 +38,8 @@ CONSTANTS
   \* @type: Int;
   MaxWrongAuth,
   \* @type: Int;
+  MaxRefuse,
+  \* @type: Int;
   MaxAtt,
   \* @type: Set(Str);
   Bugs
@@ -129,6 +131,10 @@ VARIABLES
   fx,
   \* @type: Bool;
   boundHit,
+  \* @type: Int -> Bool;
+  rfd,
+  \* @type: Int -> Bool;
+  bgn,
   \* @type: Int;
   extras,
   \* @type: Int;
@@ -147,6 +153,8 @@ VARIABLES
   toolErrs,
   \* @type: Int;
   wrongs,
+  \* @type: Int;
+  refusals,
   \* @type: Int -> Str;
   r,
   \* @type: Int -> Int;

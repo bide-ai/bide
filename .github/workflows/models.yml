@@ -190,12 +190,44 @@ jobs:
           echo "Shard $SHARD: $TLC_DIRS"
           TLC_DIRS="$TLC_DIRS" spec/tla/check.sh
 
+  # The Apalache typed wrappers (ClaimsApalache, ToolCallApalache) instantiate the main specs, so a
+  # new constant or variable there without its substitution breaks every Apalache check, which only
+  # the nightly runs. The typecheck configurations (seconds) and the smoke configuration (the claims
+  # inductive scope's two length-0 checks, a few minutes) catch that in the pull request instead of in a
+  # nightly nobody reads.
+  apalache-typecheck:
+    name: Models (Apalache typecheck)
+    needs: plan
+    if: needs.plan.outputs.run != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bide-tla
+          key: tla-tools-${{ hashFiles('spec/tla/tools.lock') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bide-apalache
+          key: apalache-${{ hashFiles('spec/tla/tools.lock') }}
+      - name: Typecheck every Apalache wrapper and smoke-check the inductive scope
+        run: |
+          cfgs=$(ls spec/tla/*/apalache/typecheck.cfg spec/tla/*/apalache/smoke.cfg)
+          echo "$cfgs"
+          # shellcheck disable=SC2086 # cfgs is a list of paths without spaces
+          BIDE_APALACHE_CACHE="$HOME/.cache/bide-apalache" spec/tla/check.sh apalache $cfgs
+
   # The required check. It always reports, on every event but the schedule: success when the plan
   # job succeeded and either no model needed checking or every shard succeeded; a failed,
   # cancelled or skipped shard, or a failed plan, fails it.
   models:
     name: Models
-    needs: [plan, shard]
+    needs: [plan, shard, apalache-typecheck]
     if: always() && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -203,7 +235,7 @@ jobs:
         with:
           sparse-checkout: .github/scripts
       - name: Every shard passed
-        run: .github/scripts/shards.sh verdict "${{ needs.plan.result }}" "${{ needs.plan.outputs.run }}" "shards=${{ needs.shard.result }}"
+        run: .github/scripts/shards.sh verdict "${{ needs.plan.result }}" "${{ needs.plan.outputs.run }}" "shards=${{ needs.shard.result }}" "apalache-typecheck=${{ needs.apalache-typecheck.result }}"
 
   models-nightly:
     name: Models (nightly)
