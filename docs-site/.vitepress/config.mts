@@ -24,15 +24,27 @@ export default defineConfig({
   themeConfig: {
     logo: '/favicon.png',
     siteTitle: 'bide',
+    // Four entries, two of them menus: nine flat links did not fit between 768px (where VitePress
+    // stops using the hamburger) and about 1100px, and the bar was clipped on every docs page.
     nav: [
       { text: 'Get started', link: '/getting-started' },
-      { text: 'Tour', link: '/tour' },
-      { text: 'Concepts', link: '/CONCEPTS' },
-      { text: 'Recipes', link: '/recipes/' },
-      { text: 'Guides', link: '/guides/plan-flows' },
-      { text: 'Reference', link: '/reference/cli' },
-      { text: 'Proofs', link: '/formal-verification' },
-      { text: 'Trust', link: '/trust/threat-model' },
+      {
+        text: 'Learn',
+        items: [
+          { text: 'Tour', link: '/tour' },
+          { text: 'Concepts', link: '/CONCEPTS' },
+          { text: 'Recipes', link: '/recipes/' },
+          { text: 'Guides', link: '/guides/plan-flows' },
+        ],
+      },
+      {
+        text: 'Reference',
+        items: [
+          { text: 'Reference', link: '/reference/cli' },
+          { text: 'Proofs', link: '/formal-verification' },
+          { text: 'Trust', link: '/trust/threat-model' },
+        ],
+      },
       { text: 'Blog', link: '/blog/' },
     ],
     // The order of the product: start, build, inspect, prove; then the reference and the proofs.
