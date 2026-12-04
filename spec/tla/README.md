@@ -161,7 +161,7 @@ job per configuration in parallel (the largest check takes hours, and a GitHub j
 the nightly schedule and on demand, beside the TLC nightly job; no pull request runs them, except the cheap guards: the
 **Models (Apalache typecheck)** job of every pull request that changes a model (a dependency of the required **Models** check) runs each model's
 `apalache/typecheck.cfg` and `claims/apalache/smoke.cfg` (the inductive scope's two length-0 checks), so a constant or variable
-added to a spec without its substitution, type, assignment or place in `IndInv` fails the pull request, not a nightly. Results for model 1 are in [Apalache results](#apalache-results).
+added to a spec without its substitution, type or assignment (a parse, type or assignment break) fails the pull request, not a nightly; a gap in what `IndInv` says (a label or ghost value it does not cover) still passes the gate and is found by the nightly's TLC cross-checks and step checks. Results for model 1 are in [Apalache results](#apalache-results).
 
 ## Keeping the code and the models in step
 

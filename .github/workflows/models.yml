@@ -6,8 +6,8 @@ name: Models
 # under spec/tla the pull request (or the batch) changes, and the models whose configurations name a changed one in a
 # LIBRARY line (all of them when it changes check.sh, tools.lock, shards.sh or this file).
 # Nightly (and on demand): the "nightly" configurations, with larger bounds and the liveness checks
-# at the larger fault budget (the caps model's in parallel jobs, models-nightly-caps); and, in a job of its own beside it, the Apalache checks (symbolic and
-# inductive, spec/tla/README.md "Apalache"), which no pull request runs.
+# at the larger fault budget (one job per model, one per configuration for notify, and the caps model's in shards, models-nightly-caps); and, in jobs of their own beside them, the Apalache checks (symbolic and
+# inductive, spec/tla/README.md "Apalache"), which no pull request runs except the cheap guards of apalache-typecheck (the typecheck and smoke configurations).
 on:
   push:
     branches: [ main, 'release/**' ]

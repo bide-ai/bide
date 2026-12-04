@@ -184,7 +184,7 @@ define
   \* chain reads the count after closeCall, so either it sees the count or the invocation sees
   \* the call closed), and out when t.Call returns. One word per chain would be overwritten by a
   \* sibling invocation's outcome, and would not see an earlier chain's.
-  \* The tool is begun from IBegin on: IRefuse2 (a step of RefuseAfterBegin only) is no gap in which it is not running.
+  \* The tool is running from IBegin on: the step between IBegin and ICall (IRefuse2) is an empty one unless RefuseAfterBegin.
   ToolRunning(c) == \E i \in Invs : CallOf(i) = c /\ ion[i] /\ pc[i] \in {"IRefuse2", "ICall"}
   \* toolHandler's running: reached, and the count above zero; it makes a result unknown where
   \* unprovenFailure holds (a retry-safe tool outside a saga, or a ReadOnly one, may run again).
