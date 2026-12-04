@@ -85,8 +85,8 @@ without costing every other change several minutes. This loses no check: TLC rea
 own directory, the directories its `LIBRARY` lines name, the pinned tools and `check.sh`, so an unchanged model gives the result it gave on
 main, and a change to the Go code a model describes must change the model or carry a
 `Protocol-Impact` override (the path rule below, in the Lint job). The merge queue and main always
-run every model, and so does any doubt (a failed diff, an unexpected event). **Models (nightly)**
-runs the `nightly` configurations of every model but the caps model (17) on a schedule and on demand (`workflow_dispatch`); the caps model's nightly configurations run in five parallel jobs, **Models (nightly, caps SHARD)**, by the `CAPS_NIGHTLY` list in `models.yml` (the job fails unless it lists each caps nightly configuration exactly once), because the largest takes about an hour at one TLC worker The Go
+run every model, and so does any doubt (a failed diff, an unexpected event). **Models (nightly, MODEL)**
+runs the `nightly` configurations of each model but the caps model (17), one job per model (the notify model: one per configuration; the single job that ran them all one after another passed its 240 minute timeout and was cancelled), on a schedule and on demand (`workflow_dispatch`); the caps model's nightly configurations run in five parallel jobs, **Models (nightly, caps SHARD)**, by the `CAPS_NIGHTLY` list in `models.yml` (the job fails unless it lists each caps nightly configuration exactly once), because the largest takes about an hour at one TLC worker The Go
 counterpart, the full-bound fault-schedule explorations of the claim protocol and of flow lowering
 (`BIDE_EXPLORE=1`), runs nightly in `.github/workflows/explore.yml`; see
 [verification](../../docs/testing/verification.md).
@@ -158,8 +158,10 @@ directory is run by TLC on the module its `SPEC` line names, and must find no er
 
 **In CI.** The **Apalache (nightly)** jobs of `models.yml` run `check.sh apalache <file.cfg>`, one
 job per configuration in parallel (the largest check takes hours, and a GitHub job at most 6), on
-the nightly schedule and on demand, beside the TLC nightly job; no pull request runs them, so the required
-**Models** job is unchanged. Results for model 1 are in [Apalache results](#apalache-results).
+the nightly schedule and on demand, beside the TLC nightly job; no pull request runs them, except the cheap guards: the
+**Models (Apalache typecheck)** job of every pull request that changes a model (a dependency of the required **Models** check) runs each model's
+`apalache/typecheck.cfg` and `claims/apalache/smoke.cfg` (the inductive scope's two length-0 checks), so a constant or variable
+added to a spec without its substitution, type or assignment (a parse, type or assignment break) fails the pull request, not a nightly; a gap in what `IndInv` says (a label or ghost value it does not cover) still passes the gate and is found by the nightly's TLC cross-checks and step checks. Results for model 1 are in [Apalache results](#apalache-results).
 
 ## Keeping the code and the models in step
 

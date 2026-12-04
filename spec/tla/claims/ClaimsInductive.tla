@@ -32,7 +32,7 @@ EXTENDS ClaimsApalache
 \* loosen that test to the exit status alone.
 ASSUME Drivers = {"d1", "d2"}
 
-DriverLabels == {"Start", "Open", "GateTake", "GateWrite", "ApGate", "Claim", "ClaimRetry",
+DriverLabels == {"Start", "Open", "GateTake", "GateWrite", "ApGate", "EscGate", "Claim", "ClaimRetry",
                  "ClaimInsert", "ClaimNS", "Lost", "Join", "LoserRead", "LoserWait", "Win",
                  "WinnerWait", "Call", "Record", "NotStarted", "Finish", "Done"}
 ResolverLabels == {"RCheck", "RClaim", "RRetry", "RInsert", "RClaimNS", "RWrite", "RRecord",
@@ -96,6 +96,9 @@ TypeCommon ==
   /\ stally = [c \in Calls |-> NoTally]
   /\ rt = [c \in Calls |-> <<>>]
   /\ policy = [p \in Procs |-> Policy0]
+  /\ esc = [c \in Calls |-> "none"]
+  /\ escApproves = 0
+  /\ badEsc = FALSE
   /\ approves1 = 0
   /\ submits = 0
   /\ redeploys = 0
@@ -153,7 +156,7 @@ Locals ==
        LET c == CallOf[d] IN
        /\ toRetry[d] # {} <=> pc[d] = "ClaimRetry"
        /\ cid[d] \notin rids
-       /\ pc[d] \in {"GateTake", "GateWrite", "ApGate"} => g[d] = 0
+       /\ pc[d] \in {"GateTake", "GateWrite", "ApGate", "EscGate"} => g[d] = 0
        /\ pc[d] \in {"GateTake", "GateWrite"} => Kind[c] = "tool" /\ oldId[d] \in Ids
        /\ pc[d] = "GateTake" => marker[c][gg[d]] = oldId[d]
        /\ pc[d] \in {"ClaimNS", "Lost", "Win", "WinnerWait", "Call", "Record", "NotStarted"} =>

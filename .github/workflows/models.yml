@@ -6,8 +6,8 @@ name: Models
 # under spec/tla the pull request (or the batch) changes, and the models whose configurations name a changed one in a
 # LIBRARY line (all of them when it changes check.sh, tools.lock, shards.sh or this file).
 # Nightly (and on demand): the "nightly" configurations, with larger bounds and the liveness checks
-# at the larger fault budget (the caps model's in parallel jobs, models-nightly-caps); and, in a job of its own beside it, the Apalache checks (symbolic and
-# inductive, spec/tla/README.md "Apalache"), which no pull request runs.
+# at the larger fault budget (one job per model, one per configuration for notify, and the caps model's in shards, models-nightly-caps); and, in jobs of their own beside them, the Apalache checks (symbolic and
+# inductive, spec/tla/README.md "Apalache"), which no pull request runs except the cheap guards of apalache-typecheck (the typecheck and smoke configurations).
 on:
   push:
     branches: [ main, 'release/**' ]
@@ -190,26 +190,17 @@ jobs:
           echo "Shard $SHARD: $TLC_DIRS"
           TLC_DIRS="$TLC_DIRS" spec/tla/check.sh
 
-  # The required check. It always reports, on every event but the schedule: success when the plan
-  # job succeeded and either no model needed checking or every shard succeeded; a failed,
-  # cancelled or skipped shard, or a failed plan, fails it.
-  models:
-    name: Models
-    needs: [plan, shard]
-    if: always() && github.event_name != 'schedule'
+  # The Apalache typed wrappers (ClaimsApalache, ToolCallApalache) instantiate the main specs, so a
+  # new constant or variable there without its substitution breaks every Apalache check, which only
+  # the nightly runs. The typecheck configurations (seconds) and the smoke configuration (the claims
+  # inductive scope's two length-0 checks, a few minutes) catch that in the pull request instead of in a
+  # nightly nobody reads.
+  apalache-typecheck:
+    name: Models (Apalache typecheck)
+    needs: plan
+    if: needs.plan.outputs.run != 'false'
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: .github/scripts
-      - name: Every shard passed
-        run: .github/scripts/shards.sh verdict "${{ needs.plan.result }}" "${{ needs.plan.outputs.run }}" "shards=${{ needs.shard.result }}"
-
-  models-nightly:
-    name: Models (nightly)
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.only != 'apalache')
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -220,11 +211,77 @@ jobs:
         with:
           path: ~/.cache/bide-tla
           key: tla-tools-${{ hashFiles('spec/tla/tools.lock') }}
-      # Every model but caps, whose nightly configurations run in models-nightly-caps.
-      - name: Nightly configurations
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bide-apalache
+          key: apalache-${{ hashFiles('spec/tla/tools.lock') }}
+      - name: Typecheck every Apalache wrapper and smoke-check the inductive scope
         run: |
-          models=$(for d in spec/tla/*/; do m=$(basename "$d"); if [ "$m" != caps ] && ls "$d"*MC.tla >/dev/null 2>&1; then echo "$m"; fi; done | tr '\n' ' ')
-          TLC_MODELS="$models" spec/tla/check.sh nightly
+          cfgs=$(ls spec/tla/*/apalache/typecheck.cfg spec/tla/*/apalache/smoke.cfg)
+          echo "$cfgs"
+          # shellcheck disable=SC2086 # cfgs is a list of paths without spaces
+          BIDE_APALACHE_CACHE="$HOME/.cache/bide-apalache" spec/tla/check.sh apalache $cfgs
+
+  # The required check. It always reports, on every event but the schedule: success when the plan
+  # job succeeded and either no model needed checking or every shard succeeded; a failed,
+  # cancelled or skipped shard, or a failed plan, fails it.
+  models:
+    name: Models
+    needs: [plan, shard, apalache-typecheck]
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - name: Every shard passed
+        run: .github/scripts/shards.sh verdict "${{ needs.plan.result }}" "${{ needs.plan.outputs.run }}" "shards=${{ needs.shard.result }}" "apalache-typecheck=${{ needs.apalache-typecheck.result }}"
+
+  # One job per model (the caps model's nightly configurations are sharded further, in
+  # models-nightly-caps, and the notify model's are one job each): the single job that ran every model's nightly configurations one after
+  # another passed its 240 minute timeout and was cancelled, so the later models were never checked.
+  models-nightly-list:
+    name: Models (nightly list)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.only != 'apalache')
+    runs-on: ubuntu-latest
+    outputs:
+      models: ${{ steps.list.outputs.models }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: list
+        run: |
+          # A model is one unit; the notify model's nightly configurations are one unit each (together
+          # they take longer than a job may run).
+          units=$({ for d in spec/tla/*/; do m=$(basename "$d"); if [ "$m" != caps ] && [ "$m" != notify ] && ls "$d"*MC.tla >/dev/null 2>&1; then echo "$m"; fi; done
+                    TLC_MODELS=notify spec/tla/check.sh list nightly; } | jq -R . | jq -sc .)
+          echo "models=$units" >> "$GITHUB_OUTPUT"
+
+  models-nightly:
+    name: Models (nightly, ${{ matrix.unit }})
+    needs: models-nightly-list
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.only != 'apalache')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.models-nightly-list.outputs.models) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bide-tla
+          key: tla-tools-${{ hashFiles('spec/tla/tools.lock') }}
+      - name: Nightly configurations of the unit
+        run: |
+          case "${{ matrix.unit }}" in
+            *.cfg) spec/tla/check.sh run "spec/tla/${{ matrix.unit }}" ;;
+            *) TLC_MODELS="${{ matrix.unit }}" spec/tla/check.sh nightly ;;
+          esac
 
   models-nightly-caps:
     name: Models (nightly, caps ${{ matrix.shard }})
