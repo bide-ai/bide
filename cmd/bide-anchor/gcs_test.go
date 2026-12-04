@@ -39,6 +39,11 @@ func gcsSetup(t *testing.T) *gcsEnv {
 	old := gcsStore
 	gcsStore = func(context.Context, string) (gcs.Store, error) { return f, nil }
 	t.Cleanup(func() { gcsStore = old })
+	// The fake's objects are retained against the fake's clock, so the audit must read that clock too,
+	// not the wall clock, or the fixtures would expire on a fixed date.
+	oldNow := now
+	now = f.Now
+	t.Cleanup(func() { now = oldNow })
 	return &gcsEnv{s: s, pub: audit.FormatPublicKey(s.Alg(), s.PublicKey()), fake: f, anchor: a, proj: projectText()}
 }
 
@@ -115,6 +120,20 @@ func TestGCSBackendOfflineAndOnline(t *testing.T) {
 	}
 	if code, _, errs := e.do("check", "-bucket", "b", "-project", "my-project", "-pubkey", e.pub, "-run", "r1"); code != exitUsage || !strings.Contains(errs, "not a project number") {
 		t.Errorf("a project ID = %d %q", code, errs)
+	}
+}
+
+// A head whose retention has ended is a finding: the audit judges it against the clock it is given.
+func TestGCSBackendEndedRetentionIsAFinding(t *testing.T) {
+	e := gcsSetup(t)
+	e.publish(t, e.head(t, "r1", 1, "a"))
+	online := []string{"-bucket", "b", "-project", e.proj, "-pubkey", e.pub, "-run", "r1"}
+	if code, out, errs := e.do("check", online...); code != 0 {
+		t.Fatalf("a fresh head = %d\n%s%s", code, out, errs)
+	}
+	e.fake.Advance(400 * 24 * time.Hour)
+	if code, out, errs := e.do("check", online...); code != exitFindings || !strings.Contains(out, "its retention has ended") {
+		t.Errorf("a head past its retention = %d\n%s%s; want %d and a retention finding", code, out, errs, exitFindings)
 	}
 }
 
