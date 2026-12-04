@@ -178,7 +178,7 @@ skips the Go lint, build and tests; the required checks still report, so it can 
 Three jobs run nightly and on demand (`workflow_dispatch`), not on pull requests, and are not
 required checks:
 
-- **Models (nightly, MODEL)** checks the `nightly` TLA+ configurations, one job per model, with larger bounds
+- **Models (nightly, MODEL)** checks the `nightly` TLA+ configurations, one job per model (the notify model: one per configuration), with larger bounds
   (`.github/workflows/models.yml`).
 - **Apalache (nightly)** runs the Apalache checks (`spec/tla/check.sh apalache`): the claim
   model's inductive invariant, a bounded symbolic regression check, TLC checks that the invariant
