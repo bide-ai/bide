@@ -50,10 +50,10 @@ func main() {
 	os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr, defaultClient))
 }
 
-// clientFunc makes the S3 client; tests replace it.
 // now is the clock the lock audit judges retention against. Tests replace it with the fake store's clock.
 var now = time.Now
 
+// clientFunc makes the S3 client; tests replace it.
 type clientFunc func(ctx context.Context, pathStyle bool) (awss3.Client, error)
 
 func defaultClient(ctx context.Context, pathStyle bool) (awss3.Client, error) {
