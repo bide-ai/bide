@@ -117,7 +117,7 @@ try {
       const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
       const edge = rgb(s.borderTopColor), fill = rgb(s.backgroundColor);
       const ratio = edge && fill && (fill.length < 4 || fill[3] === 1) ? (Math.max(lum(edge), lum(fill)) + 0.05) / (Math.min(lum(edge), lum(fill)) + 0.05) : 0;
-      return { width: parseFloat(s.borderTopWidth), color: s.borderTopColor, strong: probe(getComputedStyle(document.documentElement).getPropertyValue('--line-strong').trim()), fill: s.backgroundColor, ratio, shadow: s.boxShadow, wantShadow: want, overflowY: s.overflowY };
+      return { width: parseFloat(s.borderTopWidth), color: s.borderTopColor, strong: probe(getComputedStyle(document.documentElement).getPropertyValue('--line-strong').trim()), fill: s.backgroundColor, canvasLight: lum(rgb(probe('Canvas'))) > 0.5, ratio, shadow: s.boxShadow, wantShadow: want, overflowY: s.overflowY };
     });
     // Content taller than the viewport scrolls inside the box, which stays on screen.
     const tall = await page.evaluate(() => {
@@ -174,6 +174,7 @@ try {
       ['high-contrast', [], 'high-contrast'],
       ['prefers-contrast', [{ name: 'prefers-contrast', value: 'more' }], null],
       ['forced-colors', [{ name: 'forced-colors', value: 'active' }], 'dark'],
+      ['forced-colors+light', [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-color-scheme', value: 'light' }], 'light'],
       ...(env.CUSTOM ? [[env.CUSTOM, [], env.CUSTOM]] : []),
     ]) { const [key, v] = await mode(k, f, t); results[key] = v; }
     // The switch: from a clean page, it steps through the stylesheet's list, naming the next theme,
