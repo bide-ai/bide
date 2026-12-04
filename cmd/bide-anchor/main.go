@@ -50,6 +50,9 @@ func main() {
 	os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr, defaultClient))
 }
 
+// now is the clock the lock audit judges retention against. Tests replace it with the fake store's clock.
+var now = time.Now
+
 // clientFunc makes the S3 client; tests replace it.
 type clientFunc func(ctx context.Context, pathStyle bool) (awss3.Client, error)
 
@@ -211,7 +214,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, mk client
 
 	switch cmd {
 	case "check":
-		rep, err := reader.Audit(ctx, kind, run, time.Now())
+		rep, err := reader.Audit(ctx, kind, run, now())
 		if err != nil {
 			return failRead(be, fail, err)
 		}
@@ -267,7 +270,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, mk client
 		if online {
 			// Export what the lock audit finds sound: a head under a weak lock, or next to a delete
 			// marker, is evidence somebody should look at before it is relied on.
-			rep, aerr := reader.Audit(ctx, kind, run, time.Now())
+			rep, aerr := reader.Audit(ctx, kind, run, now())
 			if aerr != nil {
 				return failRead(be, fail, aerr)
 			}
