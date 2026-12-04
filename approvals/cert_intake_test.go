@@ -46,8 +46,8 @@ type certRig struct {
 func newCertRig(t *testing.T, opts ...approvals.Option) *certRig {
 	t.Helper()
 	r := &certRig{t: t, base: time.Now().UTC().Truncate(time.Second)}
-	r.root = testca.NewRoot(t, "root", testca.Opts{})
-	r.inter = r.root.NewIntermediate(t, "inter", testca.Opts{})
+	r.root = testca.NewRoot(t, "root", testca.Opts{Mutate: testca.ValidAround(r.base)})
+	r.inter = r.root.NewIntermediate(t, "inter", testca.Opts{Mutate: testca.ValidAround(r.base)})
 	r.leaf = r.inter.NewLeaf(t, testca.Opts{Key: testca.Ed25519, Mutate: func(c *x509.Certificate) {
 		c.NotBefore, c.NotAfter = r.base.Add(-time.Hour), r.base.Add(time.Hour)
 		c.URIs = nil

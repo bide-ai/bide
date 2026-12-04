@@ -46,11 +46,19 @@ func pemOf(der ...[]byte) []byte {
 	return out
 }
 
-func newRig(t *testing.T) *rig {
+func newRig(t *testing.T) *rig { return newRigWith(t, testca.Opts{}) }
+
+// newWallClockRig is a rig for the tests that judge at the wall clock (fetching CRLs cannot be pinned to
+// an instant): its CAs are valid around now, where newRig's are valid around testca.T0.
+func newWallClockRig(t *testing.T) *rig {
+	return newRigWith(t, testca.Opts{Mutate: testca.ValidAround(time.Now())})
+}
+
+func newRigWith(t *testing.T, ca testca.Opts) *rig {
 	t.Helper()
 	g := &rig{t: t, dir: t.TempDir(), at: testca.T0}
-	g.root = testca.NewRoot(t, "root", testca.Opts{})
-	g.inter = g.root.NewIntermediate(t, "inter", testca.Opts{})
+	g.root = testca.NewRoot(t, "root", ca)
+	g.inter = g.root.NewIntermediate(t, "inter", ca)
 	g.rootK, g.interK = hexKey(g.root.Cert), hexKey(g.inter.Cert)
 	g.leaf = g.inter.NewLeaf(t, testca.Opts{Key: testca.Ed25519})
 	g.write("root.pem", pemOf(g.root.DER))
