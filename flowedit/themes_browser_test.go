@@ -57,6 +57,8 @@ type themeState struct {
 		Edge struct {
 			Width       float64 `json:"width"`
 			Color       string  `json:"color"`
+			Strong      string  `json:"strong"`
+			Ratio       float64 `json:"ratio"`
 			Shadow      string  `json:"shadow"`
 			WantShadow  string  `json:"wantShadow"`
 			OverflowY   string  `json:"overflowY"`
@@ -206,12 +208,19 @@ func checkDialogBehaviour(t *testing.T, key string, m themeState) {
 }
 
 // checkForcedDialog: forced colors drop shadows, so the dialog does not dim the page there; it is still
-// modal and keeps a visible edge in the system's border color.
+// modal and keeps a visible edge: the system's border color, resolved on the box itself, and one that
+// contrasts with the box's own fill by 3:1 (the bar for a user interface component's boundary). The
+// scheme the system colors resolve in is the browser's to settle (Chrome 157 follows the page's
+// color-scheme where 156 did not), so the test pins neither black nor white.
 func checkForcedDialog(t *testing.T, key string, m themeState) {
 	t.Helper()
 	checkDialogBehaviour(t, key, m)
-	if m.Dim.Edge.Width < 1 || m.Dim.Edge.Color != m.LineStrong || m.Dim.Edge.Color == "rgba(0, 0, 0, 0)" {
-		t.Errorf("%s: the dialog's edge is %gpx %s, want a visible edge in the system's border color %s", key, m.Dim.Edge.Width, m.Dim.Edge.Color, m.LineStrong)
+	e := m.Dim.Edge
+	if e.Width < 1 || e.Color != e.Strong || e.Color == "rgba(0, 0, 0, 0)" {
+		t.Errorf("%s: the dialog's edge is %gpx %s, want a visible edge in the system's border color %s", key, e.Width, e.Color, e.Strong)
+	}
+	if e.Ratio < 3 {
+		t.Errorf("%s: the dialog's edge %s has contrast %.2f:1 with its fill, want at least 3:1", key, e.Color, e.Ratio)
 	}
 }
 

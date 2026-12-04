@@ -108,7 +108,16 @@ try {
       // The elevation is the theme's shadow token, on the box that is drawn (not on the dim carrier).
       const t = document.createElement('i'); t.style.boxShadow = 'var(--shadow)'; document.body.append(t);
       const want = getComputedStyle(t).boxShadow; t.remove();
-      return { width: parseFloat(s.borderTopWidth), color: s.borderTopColor, shadow: s.boxShadow, wantShadow: want, overflowY: s.overflowY };
+      // The edge is judged where it is drawn: the border_strong token resolved on the box itself at this
+      // moment, and the box's own fill. A system colour resolves by the colour scheme in force, which a
+      // browser may settle differently outside an open modal dialog (Chrome 157 does), so a probe taken
+      // elsewhere is not a fair expectation.
+      const probe = (v) => { const i = document.createElement('i'); i.style.color = v; d.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+      const rgb = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c); return m ? m[1].split(/[ ,/]+/).filter(Boolean).map(Number) : null; };
+      const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const edge = rgb(s.borderTopColor), fill = rgb(s.backgroundColor);
+      const ratio = edge && fill && (fill.length < 4 || fill[3] === 1) ? (Math.max(lum(edge), lum(fill)) + 0.05) / (Math.min(lum(edge), lum(fill)) + 0.05) : 0;
+      return { width: parseFloat(s.borderTopWidth), color: s.borderTopColor, strong: probe(getComputedStyle(document.documentElement).getPropertyValue('--line-strong').trim()), fill: s.backgroundColor, ratio, shadow: s.boxShadow, wantShadow: want, overflowY: s.overflowY };
     });
     // Content taller than the viewport scrolls inside the box, which stays on screen.
     const tall = await page.evaluate(() => {
