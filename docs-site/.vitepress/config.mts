@@ -40,7 +40,7 @@ export default defineConfig({
       {
         text: 'Reference',
         items: [
-          { text: 'Reference', link: '/reference/cli' },
+          { text: 'CLI reference', link: '/reference/cli' },
           { text: 'Proofs', link: '/formal-verification' },
           { text: 'Trust', link: '/trust/threat-model' },
         ],
