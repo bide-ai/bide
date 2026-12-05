@@ -29,6 +29,15 @@ import (
 // T0 is the instant the tests treat as "now". Certificates are issued around it.
 var T0 = time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
 
+// ValidAround returns a Mutate for a root or intermediate that is valid from a day before now to a year
+// after it. The default CA validity is fixed around T0, so a test that audits at the wall clock builds its
+// CAs with this, taken from the clock it reads, and does not expire on a fixed date.
+func ValidAround(now time.Time) func(*x509.Certificate) {
+	return func(c *x509.Certificate) {
+		c.NotBefore, c.NotAfter = now.Add(-24*time.Hour), now.Add(365*24*time.Hour)
+	}
+}
+
 var (
 	// EKU is the bank-assigned private extended key usage the approver certificates carry.
 	EKU = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 99999, 1, 1}

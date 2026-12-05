@@ -37,8 +37,8 @@ type env struct {
 func newEnv(t *testing.T) *env {
 	t.Helper()
 	e := &env{t: t, dir: t.TempDir(), routes: map[string][]byte{}, base: time.Now()}
-	e.root = testca.NewRoot(t, "root", testca.Opts{})
-	e.inter = e.root.NewIntermediate(t, "inter", testca.Opts{})
+	e.root = testca.NewRoot(t, "root", testca.Opts{Mutate: testca.ValidAround(e.base)})
+	e.inter = e.root.NewIntermediate(t, "inter", testca.Opts{Mutate: testca.ValidAround(e.base)})
 	rk, ik := audit.SPKIHashOf(e.root.Cert), audit.SPKIHashOf(e.inter.Cert)
 	e.rootK, e.interK = hex.EncodeToString(rk[:]), hex.EncodeToString(ik[:])
 	e.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -882,10 +882,11 @@ type issued struct {
 
 func issue(t *testing.T, pub crypto.PublicKey, as string) issued {
 	t.Helper()
-	root := testca.NewRoot(t, "root", testca.Opts{})
-	inter := root.NewIntermediate(t, "inter", testca.Opts{})
+	now := time.Now()
+	root := testca.NewRoot(t, "root", testca.Opts{Mutate: testca.ValidAround(now)})
+	inter := root.NewIntermediate(t, "inter", testca.Opts{Mutate: testca.ValidAround(now)})
 	leaf := inter.NewLeaf(t, testca.Opts{Pub: pub, Mutate: func(c *x509.Certificate) {
-		c.NotBefore, c.NotAfter = time.Now().Add(-time.Hour), time.Now().Add(time.Hour)
+		c.NotBefore, c.NotAfter = now.Add(-time.Hour), now.Add(time.Hour)
 	}})
 	dir := t.TempDir()
 	var cb bytes.Buffer

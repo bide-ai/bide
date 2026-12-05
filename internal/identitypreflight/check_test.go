@@ -71,7 +71,7 @@ func TestArchiveIsNotWritten(t *testing.T) {
 
 // Online: the CRLs come from the policy's crl sources over HTTP, nothing is stored.
 func TestGreenOnline(t *testing.T) {
-	g := newRig(t)
+	g := newWallClockRig(t)
 	srv := newCRLServer(t)
 	now := time.Now()
 	srv.set("/root.crl", g.root.NewCRL(t, testca.CRLOpts{Number: 1, ThisUpdate: now.Add(-time.Hour), NextUpdate: now.Add(48 * time.Hour)}))
@@ -96,7 +96,7 @@ func TestGreenOnline(t *testing.T) {
 }
 
 func TestOnlineUnreachableAndNotACRL(t *testing.T) {
-	g := newRig(t)
+	g := newWallClockRig(t)
 	srv := newCRLServer(t)
 	now := time.Now()
 	srv.set("/inter.crl", []byte("not a crl"))
@@ -412,7 +412,7 @@ func pemCRL(der []byte) []byte {
 
 // -fetch with a -crl-dir archive: the archive seeds the rollback memory, and the fetched CRL is not stored.
 func TestFetchOverAnArchiveWritesNothing(t *testing.T) {
-	g := newRig(t)
+	g := newWallClockRig(t)
 	srv := newCRLServer(t)
 	now := time.Now()
 	old := g.inter.NewCRL(t, testca.CRLOpts{Number: 1, ThisUpdate: now.Add(-20 * time.Minute), NextUpdate: now.Add(time.Hour)})
@@ -469,7 +469,7 @@ func everything(t *testing.T, r *Report) string {
 }
 
 func TestNoURLSecretReachesTheReport(t *testing.T) {
-	g := newRig(t)
+	g := newWallClockRig(t)
 	srv := newCRLServer(t) // serves nothing: every fetch fails
 	now := time.Now()
 	g.at = now

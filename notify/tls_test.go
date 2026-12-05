@@ -243,9 +243,11 @@ func TestClientCertReload(t *testing.T) {
 
 	var mu sync.Mutex
 	var reported []error
-	clock := time.Unix(1_900_000_000, 0)
 	w, _ := fastWebhook(t, srv.URL, WithServerCAPEM(ca.pem), WithClientCert(cf, kf),
 		WithOnError(func(e error) { mu.Lock(); reported = append(reported, e); mu.Unlock() }))
+	// The throttle compares this clock with the wall-clock reading taken when the webhook was built, so it
+	// starts there: a fixed instant would fall behind the wall clock one day and the reload would never run.
+	clock := time.Now()
 	w.now = func() time.Time { return clock }
 
 	deliver := func() string {
