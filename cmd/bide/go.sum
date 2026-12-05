@@ -1,3 +1,11 @@
+github.com/bide-ai/bide v0.26.1 h1:NCcA0SPbC1NFFneiiAMgXtxLofye03aYp+UTdZRBPV0=
+github.com/bide-ai/bide v0.26.1/go.mod h1:/9TldvSgiSK7hwUc7FpvD2y3jGS5a6EgWhqaBUv+Diw=
+github.com/bide-ai/bide/flowedit v0.26.1 h1:GLBa3Am4dIy/qqexGRv66gQ+j7BOfu58eLJ+tLG6x5U=
+github.com/bide-ai/bide/flowedit v0.26.1/go.mod h1:RdHbKjT/Kg7KLEvJZPt8KF6+cGrXtXkDjjQQXLv+wHI=
+github.com/bide-ai/bide/store/postgres v0.26.1 h1:/STWyKx9UV6J2tvrNqgQ0u8h5sdADLaInG4WYbcLYC0=
+github.com/bide-ai/bide/store/postgres v0.26.1/go.mod h1:HDPRcqIa/MMXrpIyEJPeFvGlNSZ8+gKo6uh2EtPu+0k=
+github.com/bide-ai/bide/store/sqlite v0.26.1 h1:ipAI0xtJFq/WSnnO/0i5s/sM01m4/i71R9Be99zqfu4=
+github.com/bide-ai/bide/store/sqlite v0.26.1/go.mod h1:9rF2AZEV2L8uJ0z63l43iIsESEt+yMcWFfVj25mKbPw=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/dustin/go-humanize v1.0.1 h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
 github.com/dustin/go-humanize v1.0.1/go.mod h1:Mu1zIs6XwVuF/gI1OepvI0qD18qycQx+mFykh5fBlto=
