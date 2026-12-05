@@ -11,6 +11,25 @@ journal format can change between pre-releases without a version bump. Curated h
 
 Unreleased changes are in `changes/unreleased/`.
 
+## [0.26.1] - 2026-12-05
+
+### Changed
+
+- The cross-SDK crash benchmark was re-run on the latest stable releases (adk-go v2.7.0, trpc-agent-go v1.11.2, langchaingo v0.1.15, eino v0.9.22, LangGraph 1.2.19) and gave the same counts as before: bide holds at most once (`maxFired=1` over 209 schedules) and every other framework charges again. The README results card now names the exact version of each framework and the commit bide was measured at, and `assets/demo/chaos-card` holds the data and a script that rebuild it.
+
+### Fixed
+
+- The `bide-anchor` GCS tests no longer fail once the fake store's retention has passed the wall clock: the audit now reads the fake's clock in tests, so they no longer depend on the date they run on (test-only).
+- The nightly Apalache checks of the claims and tool-call models work again: the typed wrappers and configurations had not followed the taint, separation-of-duties and certificate-bound approver changes, so every Apalache check failed before checking anything from 2026-10-16 on. Every pull request that changes a model now type-checks the wrappers and smoke-checks the inductive scope (**Models (Apalache typecheck)**). `LateVars` in `Claims.tla` also names the `checked` ghost now, which a late commit must leave unchanged. The nightly TLC job now runs one job per model: the single job that ran every model's nightly configurations in turn exceeded its 240 minute timeout and was cancelled, so the later models were not being checked. Model 9's `ToolRunning` now counts the step between IBegin and ICall (the IRefuse2 label added with the taint guards opened a gap in which a begun tool did not count as running), which had made `rollback-rerun` and `deep-rollback-rerun` violate NoDoubleFire.
+- Documentation corrections: the README and the design note no longer say the agent loop is about 40 lines (`agent/loop.go` is about 1,200 lines of ordinary Go); the README comparison table no longer says Temporal and DBOS have no tamper-evident audit (the pages it cites do not describe one) and now cites their documentation for at-least-once steps; the notifier is described as recording each delivery and whether the endpoint acknowledged it, which is not proof that a person read it; `docs/formal-verification.md` now covers gsm's Rocq proof and how bide checks against it; and the roadmap is published on the docs site.
+- The editor's Chrome theme tests no longer fail on Chrome 157 and later: in forced colors the dialog edge was always drawn in the system border color, but the test compared it with a probe taken outside the open dialog, where Chrome 157 resolves system colors in a different scheme; it now checks the edge on the dialog itself, in the system border color and at 3:1 contrast with the dialog fill.
+- Tests that read the wall clock no longer expire with the test CAs or a pinned clock (test-only): the identity pre-flight, identity command, `bide-hsm` and certificate intake tests build their CAs around the clock they read instead of the fixed 2026-10-01 instant (they would have failed from 2027-07-03 and 2027-10-01), and the client certificate reload test starts its clock at the real time (it would have failed from 2030-03-17).
+- Docs site: the homepage follows the theme toggle and the navbar no longer clips; the homepage was redesigned and gained a static sample run viewer at `/sample/`.
+
+### Security
+
+- Updated `go.opentelemetry.io/otel` and its `sdk`, `trace`, `metric` and `otlptracegrpc` modules to v1.47.0 (fixes GO-2026-6974, which was reachable in the GCS anchor, `bide-anchor`, the Cloud KMS signer and `bide-hsm`, GO-2026-6975, and GO-2026-6505, which affected only the unpublished benchmarks module), `golang.org/x/net` to v0.63.0 (includes the fixes for GO-2026-6603, GO-2026-6610, GO-2026-6611, GO-2026-6612, GO-2026-6617, GO-2026-6860 and GO-2026-6866) and `golang.org/x/crypto` to v0.60.0 (fixes GO-2026-5932) in the modules that required older releases.
+
 ## [0.26.0] - 2026-10-28
 
 ### Added
@@ -1295,7 +1314,8 @@ First public release.
 - `bide-audit` standalone verifier, prebuilt for Linux, macOS and Windows on amd64 and arm64.
 - `eval` statistical evaluation harness, `chaos` crash-injection harness, and `cmd/bench`.
 
-[Unreleased]: https://github.com/bide-ai/bide/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/bide-ai/bide/compare/v0.26.1...HEAD
+[0.26.1]: https://github.com/bide-ai/bide/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/bide-ai/bide/compare/v0.25.1...v0.26.0
 [0.25.1]: https://github.com/bide-ai/bide/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/bide-ai/bide/compare/v0.24.0...v0.25.0
