@@ -11,7 +11,7 @@ journal format can change between pre-releases without a version bump. Curated h
 
 Unreleased changes are in `changes/unreleased/`.
 
-## [0.26.1] - 2026-12-04
+## [0.26.1] - 2026-12-05
 
 ### Changed
 
@@ -20,10 +20,11 @@ Unreleased changes are in `changes/unreleased/`.
 ### Fixed
 
 - The `bide-anchor` GCS tests no longer fail once the fake store's retention has passed the wall clock: the audit now reads the fake's clock in tests, so they no longer depend on the date they run on (test-only).
-- The nightly Apalache checks of the claims and tool-call models work again: the typed wrappers and configurations had not followed the taint, separation-of-duties and certificate-bound approver changes, so every Apalache check failed before checking anything from 2026-10-16 on. Every pull request that changes a model now type-checks the wrappers and smoke-checks the inductive scope (**Models (Apalache typecheck)**). `LateVars` in `Claims.tla` also names the `checked` ghost now, which a late commit must leave unchanged. The nightly TLC job now runs one job per model: the single job that ran every model's nightly configurations in turn exceeded its 240 minute timeout and was cancelled, so the later models were not being checked. Model 9's `ToolRunning` now counts the step between IBegin and ICall (the IRefuse2 label added with the taint guards opened a gap in which a begun tool did not count as running), which had made `rollback-rerun` and `deep-rollback-rerun` violate NoDoubleFire. The nightly TLC job is split per model (per configuration for the notify model).
+- The nightly Apalache checks of the claims and tool-call models work again: the typed wrappers and configurations had not followed the taint, separation-of-duties and certificate-bound approver changes, so every Apalache check failed before checking anything from 2026-10-16 on. Every pull request that changes a model now type-checks the wrappers and smoke-checks the inductive scope (**Models (Apalache typecheck)**). `LateVars` in `Claims.tla` also names the `checked` ghost now, which a late commit must leave unchanged. The nightly TLC job now runs one job per model: the single job that ran every model's nightly configurations in turn exceeded its 240 minute timeout and was cancelled, so the later models were not being checked. Model 9's `ToolRunning` now counts the step between IBegin and ICall (the IRefuse2 label added with the taint guards opened a gap in which a begun tool did not count as running), which had made `rollback-rerun` and `deep-rollback-rerun` violate NoDoubleFire.
 - Documentation corrections: the README and the design note no longer say the agent loop is about 40 lines (`agent/loop.go` is about 1,200 lines of ordinary Go); the README comparison table no longer says Temporal and DBOS have no tamper-evident audit (the pages it cites do not describe one) and now cites their documentation for at-least-once steps; the notifier is described as recording each delivery and whether the endpoint acknowledged it, which is not proof that a person read it; `docs/formal-verification.md` now covers gsm's Rocq proof and how bide checks against it; and the roadmap is published on the docs site.
 - The editor's Chrome theme tests no longer fail on Chrome 157 and later: in forced colors the dialog edge was always drawn in the system border color, but the test compared it with a probe taken outside the open dialog, where Chrome 157 resolves system colors in a different scheme; it now checks the edge on the dialog itself, in the system border color and at 3:1 contrast with the dialog fill.
 - Tests that read the wall clock no longer expire with the test CAs or a pinned clock (test-only): the identity pre-flight, identity command, `bide-hsm` and certificate intake tests build their CAs around the clock they read instead of the fixed 2026-10-01 instant (they would have failed from 2027-07-03 and 2027-10-01), and the client certificate reload test starts its clock at the real time (it would have failed from 2030-03-17).
+- Docs site: the homepage follows the theme toggle and the navbar no longer clips; the homepage was redesigned and gained a static sample run viewer at `/sample/`.
 
 ### Security
 
