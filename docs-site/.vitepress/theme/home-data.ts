@@ -400,7 +400,7 @@ export const tools = {
   eyebrow: 'The tools',
   title: 'See it, sign it, prove it.',
   ledeHtml:
-    'One <span class="mono" style="color:#ededed">bide</span> binary: a local, read-only page for runs and flows that makes no outside request, a terminal for approvers, a flow editor, and 17 offline checks an auditor can run.',
+    'One <span class="mono h-inline-name">bide</span> binary: a local, read-only page for runs and flows that makes no outside request, a terminal for approvers, a flow editor, and 17 offline checks an auditor can run.',
   tabs: [
     {
       id: 't-view',
