@@ -57,6 +57,9 @@ type themeState struct {
 		Edge struct {
 			Width       float64 `json:"width"`
 			Color       string  `json:"color"`
+			Strong      string  `json:"strong"`
+			Ratio       float64 `json:"ratio"`
+			CanvasLight bool    `json:"canvasLight"`
 			Shadow      string  `json:"shadow"`
 			WantShadow  string  `json:"wantShadow"`
 			OverflowY   string  `json:"overflowY"`
@@ -206,12 +209,24 @@ func checkDialogBehaviour(t *testing.T, key string, m themeState) {
 }
 
 // checkForcedDialog: forced colors drop shadows, so the dialog does not dim the page there; it is still
-// modal and keeps a visible edge in the system's border color.
+// modal and keeps a visible edge: the system's border color, resolved on the box itself, and one that
+// contrasts with the box's own fill by 3:1 (the bar for a user interface component's boundary). The
+// scheme the system colors resolve in is the browser's to settle (Chrome 157 follows the page's
+// color-scheme where 156 did not), so the test pins neither black nor white.
+//
+// The "+light" scenarios must measure a light Canvas, so an edge that only works on a dark one cannot pass.
 func checkForcedDialog(t *testing.T, key string, m themeState) {
 	t.Helper()
 	checkDialogBehaviour(t, key, m)
-	if m.Dim.Edge.Width < 1 || m.Dim.Edge.Color != m.LineStrong || m.Dim.Edge.Color == "rgba(0, 0, 0, 0)" {
-		t.Errorf("%s: the dialog's edge is %gpx %s, want a visible edge in the system's border color %s", key, m.Dim.Edge.Width, m.Dim.Edge.Color, m.LineStrong)
+	e := m.Dim.Edge
+	if strings.HasSuffix(key, "+light") && !e.CanvasLight {
+		t.Errorf("%s: Canvas is dark, but this scenario must measure a light one", key)
+	}
+	if e.Width < 1 || e.Color != e.Strong || e.Color == "rgba(0, 0, 0, 0)" {
+		t.Errorf("%s: the dialog's edge is %gpx %s, want a visible edge in the system's border color %s", key, e.Width, e.Color, e.Strong)
+	}
+	if e.Ratio < 3 {
+		t.Errorf("%s: the dialog's edge %s has contrast %.2f:1 with its fill, want at least 3:1", key, e.Color, e.Ratio)
 	}
 }
 
@@ -221,13 +236,13 @@ func TestThemesInChrome(t *testing.T) {
 	s, _ := newTestServer(t, "refund.yaml", testFlow)
 	r := runThemes(t, "default", s)
 	for key, want := range map[string]string{
-		"light": "#f6f6f2", "dark": "#121214", "high-contrast": "#ffffff", "prefers-contrast": "#ffffff", "forced-colors": "Canvas",
+		"light": "#f6f6f2", "dark": "#121214", "high-contrast": "#ffffff", "prefers-contrast": "#ffffff", "forced-colors": "Canvas", "forced-colors+light": "Canvas",
 	} {
 		m := r.mode(t, key)
 		if m.BGToken != want {
 			t.Errorf("%s: --bg is %q, want %q", key, m.BGToken, want)
 		}
-		if key == "forced-colors" {
+		if strings.HasPrefix(key, "forced-colors") {
 			if !m.Forced || !strings.Contains(m.SwitchLabel, "system's colors are in force") {
 				t.Errorf("forced colors: forced %v, switch label %q", m.Forced, m.SwitchLabel)
 			}
