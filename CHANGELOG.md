@@ -28,7 +28,7 @@ Unreleased changes are in `changes/unreleased/`.
 
 ### Security
 
-- Updated `go.opentelemetry.io/otel` and its `sdk`, `trace`, `metric` and `otlptracegrpc` modules to v1.47.0 (fixes GO-2026-6974, reachable through the GCS anchor store's use of the Cloud Storage client, and GO-2026-6975 and GO-2026-6505), `golang.org/x/net` to v0.63.0 (fixes GO-2026-6603, GO-2026-6610, GO-2026-6611, GO-2026-6612, GO-2026-6617, GO-2026-6860 and GO-2026-6866) and `golang.org/x/crypto` to v0.60.0 (fixes GO-2026-5932) in the modules that required older releases.
+- Updated `go.opentelemetry.io/otel` and its `sdk`, `trace`, `metric` and `otlptracegrpc` modules to v1.47.0 (fixes GO-2026-6974, which was reachable in the GCS anchor, `bide-anchor`, the Cloud KMS signer and `bide-hsm`, GO-2026-6975, and GO-2026-6505, which affected only the unpublished benchmarks module), `golang.org/x/net` to v0.63.0 (includes the fixes for GO-2026-6603, GO-2026-6610, GO-2026-6611, GO-2026-6612, GO-2026-6617, GO-2026-6860 and GO-2026-6866) and `golang.org/x/crypto` to v0.60.0 (fixes GO-2026-5932) in the modules that required older releases.
 
 ## [0.26.0] - 2026-10-28
 
