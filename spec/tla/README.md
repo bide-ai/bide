@@ -2821,6 +2821,8 @@ development machine; the `ci` ones were sized to finish in minutes; `esc-unacked
 | `deep-esc-clears` | nightly | Two processes, a sink that fails once, with the all-clear: the step properties non-vacuously, both vacuity effects checked. | not run to completion locally (over 15 min) | |
 | `deep-live-esc`, `deep-live-esc-undecided`, `deep-route-two` | nightly | The larger versions of the `ci` ones above (two processes, with the all-clear, or with the event resolved): `deep-route-two` 3,824,395 states, 23 min; `deep-live-esc` 1.1 million, 23 min; `deep-live-esc-undecided` 0.88 million, 32 min. | | |
 
+No configuration combines a crash with a lost reply, a sink failure or a lapsed claim on a two-step chain: `deep-esc` has those faults without a crash and `deep-esc-crash2` has the crash alone, so "every fault at once" is not covered for escalation.
+
 The vacuity check (`EffectNotReachable`, which TLC must report violated) is: with `Clears` and
 `Levels`, an escalation step is delivered and so is that step's all-clear (a state with both for one
 step; the event's own all-clear is not enough, since it would let the step properties hold
