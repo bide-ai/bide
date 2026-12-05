@@ -5,14 +5,12 @@ name: Editor (Chrome)
 # panel and the source, saves through the dialog, runs axe-core in light and dark, and makes no request
 # off its origin, no failed request and no console message (a Content-Security-Policy violation is
 # one). The tests are the *InChrome tests of flowedit/browser_test.go; this workflow installs Chrome's
-# driver (puppeteer-core and axe-core, from the lockfile) around them. Runs on pull requests that touch the editor or the viewer assets it serves,
-# and in the merge queue (which does not filter by path).
+# driver (puppeteer-core and axe-core, from the lockfile) around them. Runs on every pull request and
+# in the merge queue: it is a required check, so it must report on pull requests that do not touch the
+# editor too (a path filter would leave the check pending forever), and a runner image's new Chrome
+# then shows up on the next pull request instead of only in the queue.
 on:
   pull_request:
-    paths:
-      - 'flowedit/**'
-      - 'internal/runview/**'
-      - '.github/workflows/editor-chrome.yml'
   merge_group:
   workflow_dispatch:
 
