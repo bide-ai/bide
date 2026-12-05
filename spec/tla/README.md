@@ -2809,14 +2809,15 @@ development machine; the `ci` ones were sized to finish in minutes; `esc-unacked
 |---|---|---|---|---|
 | `deep-esc-unacked` | nightly | Escalation, two steps; two processes, a sink that fails once, the event may be resolved at any time. | 1,127,613 | 27 s |
 | `deep-esc-lost` | nightly | One step with a lost sink reply. | 1,195,857 | 58 s |
-| `deep-esc-crash` | nightly | One step with a crash. | 1,002,682 | 3 min |
+| `deep-esc-crash` | nightly | One step with a crash; the event is never resolved (a two-step chain with a crash is `deep-esc-crash2`). | 1,002,682 | 3 min |
 | `deep-esc-undecided` | nightly | An approval (`EscMode = "undecided"`): escalated although acknowledged, two steps. | 881,759 | 2 min |
 | `esc-clears` | ci | One process, a sink that fails once. Too small to deliver a step (see below): the all-clear properties for the event itself. | 1,446 | 1 s |
 | `live-esc` | ci | Liveness of the chain (`EscRaised`, `EscDelivered`, `EscStops`), two processes, event not resolved. | 207,774 | 1 min |
 | `live-esc-undecided` | ci | The same for an approval, one process. | 318 | 1 s |
 | `live-esc-clears` | ci | `ClearsDelivered`, `EscStops`, one process. | 1,446 | 1 s |
 | `route-two` | ci | Two keys for one gate (two receivers), one failing request: both are acknowledged. One process. | 3,811 | 1 s |
-| `deep-esc` | nightly | Every fault at once with two steps. | not run locally | |
+| `deep-esc` | nightly | Every fault but a crash with two steps: a lost sink reply, a sink that fails once, a claim that lapses mid-round; two processes, the event may be resolved at any time. `MaxRounds` is 1 + the faults' budgets (4). With the crash too (5 rounds) it did not finish in the nightly job's 350 minutes; crashes are covered by `deep-esc-crash` (one step) and `deep-esc-crash2` (two steps). | not run locally | 33 min on CI |
+| `deep-esc-crash2` | nightly | A crash across a two-step chain, the event may be resolved at any time (`MaxRounds` 2): the crash with `EscChain` over a level boundary, which `deep-esc-crash` (one step, no resolve) and `deep-esc` (no crash) do not combine. | not run locally | 2 h 53 min on CI |
 | `deep-esc-clears` | nightly | Two processes, a sink that fails once, with the all-clear: the step properties non-vacuously, both vacuity effects checked. | not run to completion locally (over 15 min) | |
 | `deep-live-esc`, `deep-live-esc-undecided`, `deep-route-two` | nightly | The larger versions of the `ci` ones above (two processes, with the all-clear, or with the event resolved): `deep-route-two` 3,824,395 states, 23 min; `deep-live-esc` 1.1 million, 23 min; `deep-live-esc-undecided` 0.88 million, 32 min. | | |
 
